@@ -2,8 +2,10 @@
 
 import React, { useState, useCallback } from 'react'
 import { useDropzone } from 'react-dropzone'
-import { Upload, FileText, Loader2, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Upload, FileText, Loader2, AlertCircle, CheckCircle2, LayoutDashboard } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { supabase } from '@/lib/supabase'
+import Link from 'next/link'
 
 interface LeaseAnalysis {
   summary: string
@@ -19,12 +21,14 @@ export default function UploadLease() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<LeaseAnalysis | null>(null)
+  const [saved, setSaved] = useState(false)
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
       setFile(acceptedFiles[0])
       setError(null)
       setAnalysis(null)
+      setSaved(false)
     }
   }, [])
 
@@ -58,6 +62,25 @@ export default function UploadLease() {
 
       const data = await response.json()
       setAnalysis(data.analysis)
+
+      // Try to save to Supabase if user is logged in
+      const { data: { session } } = await supabase.auth.getSession()
+      
+      if (session) {
+        const { error: saveError } = await supabase.from('leases').insert({
+          user_id: session.user.id,
+          file_name: file.name,
+          summary: data.analysis.summary,
+          red_flags: data.analysis.redFlags,
+          key_dates: data.analysis.keyDates,
+        })
+
+        if (!saveError) {
+          setSaved(true)
+        } else {
+          console.error('Error saving lease:', saveError)
+        }
+      }
     } catch (err: any) {
       setError(err.message || 'An error occurred during analysis')
     } finally {
@@ -131,9 +154,20 @@ export default function UploadLease() {
       {analysis && (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
           <div className="bg-card border rounded-xl p-6 shadow-sm space-y-4">
-            <div className="flex items-center gap-2 text-green-600">
-              <CheckCircle2 className="w-6 h-6" />
-              <h2 className="text-xl font-bold text-foreground">Analysis Complete</h2>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-green-600">
+                <CheckCircle2 className="w-6 h-6" />
+                <h2 className="text-xl font-bold text-foreground">Analysis Complete</h2>
+              </div>
+              {saved && (
+                <Link
+                  href="/dashboard"
+                  className="flex items-center gap-2 text-sm font-medium text-primary hover:underline"
+                >
+                  <LayoutDashboard className="w-4 h-4" />
+                  View in Dashboard
+                </Link>
+              )}
             </div>
             
             <div className="space-y-4">
