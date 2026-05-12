@@ -13,6 +13,7 @@ interface Lease {
   created_at: string
   red_flags: string[]
   key_dates: { date: string; description: string }[]
+  expiry_date?: string
 }
 
 export default function LeaseDetails() {

@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
           - "summary": A brief, simple English summary of the lease.
           - "redFlags": An array of potential risks or unfair clauses.
           - "keyDates": An array of objects with "date" (string) and "description" (string) keys for important deadlines (expiry, notice periods, rent increases, etc.).
+          - "expiryDate": The final expiry date of the lease in YYYY-MM-DD format, if found.
 
           Lease text:
           ${text.substring(0, 50000)}` // Claude has a large window but let's be safe for now

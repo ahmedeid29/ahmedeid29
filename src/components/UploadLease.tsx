@@ -14,6 +14,7 @@ interface LeaseAnalysis {
     date: string
     description: string
   }[]
+  expiryDate?: string
 }
 
 export default function UploadLease() {
@@ -73,6 +74,7 @@ export default function UploadLease() {
           summary: data.analysis.summary,
           red_flags: data.analysis.redFlags,
           key_dates: data.analysis.keyDates,
+          expiry_date: data.analysis.expiryDate,
         })
 
         if (!saveError) {
