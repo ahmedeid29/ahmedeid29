@@ -39,6 +39,7 @@ export default function Navbar() {
             <>
               <Link href="/dashboard" className="text-sm font-medium hover:text-primary transition-colors">Dashboard</Link>
               <Link href="/upload" className="text-sm font-medium hover:text-primary transition-colors">Upload</Link>
+              <Link href="/settings" className="text-sm font-medium hover:text-primary transition-colors">Settings</Link>
               <button 
                 onClick={handleLogout}
                 className="text-sm font-medium text-gray-600 hover:text-primary transition-colors"
