@@ -23,6 +23,28 @@ export default function UploadLease() {
   const [error, setError] = useState<string | null>(null)
   const [analysis, setAnalysis] = useState<LeaseAnalysis | null>(null)
   const [saved, setSaved] = useState(false)
+  const [isExpired, setIsExpired] = useState(false)
+
+  useEffect(() => {
+    checkSubscription()
+  }, [])
+
+  const checkSubscription = async () => {
+    const { data: { user } } = await supabase.auth.getUser()
+    if (!user) return
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .single()
+
+    if (profile) {
+      const isActive = profile.subscription_status === 'active'
+      const isTrial = new Date(profile.trial_end_date) > new Date()
+      setIsExpired(!isActive && !isTrial)
+    }
+  }
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
     if (acceptedFiles.length > 0) {
@@ -43,6 +65,11 @@ export default function UploadLease() {
 
   const handleUpload = async () => {
     if (!file) return
+    
+    if (isExpired) {
+      setError('Your trial has expired. Please subscribe to continue.')
+      return
+    }
 
     setLoading(true)
     setError(null)

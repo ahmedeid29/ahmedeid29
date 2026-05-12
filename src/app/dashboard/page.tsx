@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { FileText, Plus, Calendar, AlertTriangle, ArrowRight } from 'lucide-react'
 import Link from 'next/link'
+import SubscriptionBanner from '@/components/SubscriptionBanner'
 
 interface Lease {
   id: string
@@ -56,6 +57,8 @@ export default function Dashboard() {
           Upload New Lease
         </Link>
       </div>
+
+      <SubscriptionBanner />
 
       {loading ? (
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
